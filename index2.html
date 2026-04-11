@@ -76,12 +76,13 @@
       const videoId = item.videoId;
       const thumb   = 'https://img.youtube.com/vi/' + videoId + '/mqdefault.jpg';
       const title   = item.title;
+      const date    = item.recordedAt;
       const a       = document.createElement('a');
       a.href        = '#';
       a.onclick     = e => { e.preventDefault(); openModal(videoId); };
       a.innerHTML   = `
         <img src="${thumb}" alt="${title}">
-        <div class="title">${title}</div>
+        <div class="title">${date} | ${title}</div>
       `;
       return a;
     }
