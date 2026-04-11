@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>My YouTube Playlist Gallery</title>
+  <title>Familia</title>
   <style>
-    /* --- Gallery grid --- */
     #gallery {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
@@ -50,7 +49,7 @@
   </style>
 </head>
 <body>
-  <h1 style="text-align:center;">Familia</h     1>
+  <h1 style="text-align:center;">Familia</h1>
   <div id="gallery"></div>
 
   <div id="modal">
@@ -59,50 +58,39 @@
   </div>
 
   <script>
-    // ── CONFIG ─────────────────────────────────────────────────────────────────
-    const API_KEY     = 'AIzaSyDIyhMsMkG83shTYAyXIuo_7BEo-2WnpDA'; 
-    const PLAYLIST_ID = 'PLyv7JF-f9-OiO1gt0e25RE_TVTHFs_anm';
-    const MAX_RESULTS = 50;
-
-    // ── FETCH PLAYLIST PAGES ────────────────────────────────────────────────────
-    async function fetchPlaylistItems(pageToken = '') {
-      const url = new URL('https://www.googleapis.com/youtube/v3/playlistItems');
-      url.search = new URLSearchParams({
-        part:        'snippet',
-        maxResults:  MAX_RESULTS,
-        playlistId:  PLAYLIST_ID,
-        key:         API_KEY,
-        pageToken
+    // Load videos.json
+    fetch('videos.json')
+      .then(r => {
+        if (!r.ok) throw new Error(r.statusText);
+        return r.json();
+      })
+      .then(videos => {
+        renderGallery(videos);
+      })
+      .catch(e => {
+        document.getElementById('gallery').textContent = 'Error loading videos: ' + e;
       });
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(await res.text());
-      return res.json();
-    }
 
     // ── BUILD A THUMBNAIL TILE ──────────────────────────────────────────────────
     function buildGalleryItem(item) {
-      const videoId = item.snippet.resourceId.videoId;
-      const thumb   = item.snippet.thumbnails.medium.url;
-      const title   = item.snippet.title;
+      const videoId = item.videoId;
+      const thumb   = 'https://img.youtube.com/vi/' + videoId + '/mqdefault.jpg';
+      const title   = item.title;
+      const date    = item.recordedAt;
       const a       = document.createElement('a');
       a.href        = '#';
       a.onclick     = e => { e.preventDefault(); openModal(videoId); };
       a.innerHTML   = `
         <img src="${thumb}" alt="${title}">
-        <div class="title">${title}</div>
+        <div class="title">${date} | ${title}</div>
       `;
       return a;
     }
 
-    // ── RENDER ALL PAGES ────────────────────────────────────────────────────────
-    async function renderGallery() {
-      let pageToken = '';
+    // ── RENDER GALLERY ──────────────────────────────────────────────────────
+    function renderGallery(videos) {
       const container = document.getElementById('gallery');
-      do {
-        const data = await fetchPlaylistItems(pageToken);
-        data.items.forEach(item => container.appendChild(buildGalleryItem(item)));
-        pageToken = data.nextPageToken || '';
-      } while (pageToken);
+      videos.forEach(item => container.appendChild(buildGalleryItem(item)));
     }
 
     // ── MODAL HANDLERS ──────────────────────────────────────────────────────────
@@ -115,9 +103,6 @@
       document.getElementById('player').src = '';
       document.getElementById('modal').style.display = 'none';
     }
-
-    // ── INITIALIZE ─────────────────────────────────────────────────────────────
-    window.addEventListener('DOMContentLoaded', renderGallery);
   </script>
 </body>
 </html>
